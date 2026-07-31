@@ -80,10 +80,10 @@ def do_classify(model_path):
     result = predictor.classify(text)
     if result:
         print("Spam: True")
-        exit(1)
+        exit(0)
     else:
         print("Spam: False")
-        exit
+        exit(1)
 
 def do_train(input_files, output_path):
     predictor = SpamPredictor()
@@ -95,11 +95,12 @@ def do_train(input_files, output_path):
 
     print(f"Writing model to '{output_path}'")
     joblib.dump(predictor, output_path)
-    exit()
+    exit(0)
 
 parser = argparse.ArgumentParser(
                     prog='spam.py',
                     description='Classify a message a spam or not',
+)
 parser.add_argument('--train', action='store_true')
 parser.add_argument('-i', '--input-files', nargs='+')
 parser.add_argument('-o', '--output-path')
@@ -114,3 +115,5 @@ if args.train and args.input_files is not None and args.output_path is not None:
     do_train(args.input_files, args.output_path)
 elif args.train:
     print("Error: --train must be called with input and output paths.")
+
+exit(1)
