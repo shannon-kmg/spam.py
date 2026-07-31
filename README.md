@@ -77,7 +77,7 @@ depending on whether the model detects that the message may be spam.
 
 ## Results
 
-Each row shows a model trained on one dataset (or on `all.pkl`, trained on all datasets combined). `split_acc` is the accuracy on a held-out split of that model's own training dataset. The remaining columns show the accuracy of that model when tested against each *other* full dataset — i.e., how well the model generalizes to data it wasn't trained on. All values are percentages, rounded to the nearest tenth.
+Each row shows a model trained on one dataset (or on `all.pkl`, trained on all datasets combined). `Split acc.` is the accuracy on a held-out split of that model's own training dataset. The remaining columns show the accuracy of that model when tested against each *other* full dataset, i.e. how well the model generalizes to data it wasn't trained on. All values are percentages, rounded to the nearest tenth.
 
 | Training set | Split acc. | CEAS_08 | Enron | Ling | Nazario | Nigerian_Fraud | SpamAssasin | phishing_email |
 |---|---|---|---|---|---|---|---|---|
