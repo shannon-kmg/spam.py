@@ -46,11 +46,10 @@ class SpamPredictor:
         return accuracy_score(y_test, y_pred)
 
     def test_acc_csv(self, path):
-        self.fit_model()
         raw_data = pd.read_csv(path).dropna()
         X_test = self.vectorizer.transform(raw_data["body"])
         y_test = raw_data["label"]
-        y_pred = self.model.predict(X_test)
+        y_pred = self.get_model().predict(X_test)
         return accuracy_score(y_test, y_pred)
 
     def _fit_model(self):
@@ -69,6 +68,24 @@ class SpamPredictor:
         return bool(self.get_model().predict(input_text_vector)[0])
 
 
+def do_eval_file(model_path, eval_file):
+    predictor = None
+    if model_path is not None:
+        predictor = joblib.load(model_path)
+    else:
+        predictor = joblib.load(DEFAULT_MODEL_PATH)
+
+    print(predictor.test_acc_csv(eval_file))
+
+def do_self_test(model_path):
+    predictor = None
+    if model_path is not None:
+        predictor = joblib.load(model_path)
+    else:
+        predictor = joblib.load(DEFAULT_MODEL_PATH)
+
+    print(predictor.test_acc_self())
+
 def do_classify(model_path):
     predictor = None
     if model_path is not None:
@@ -80,10 +97,10 @@ def do_classify(model_path):
     result = predictor.classify(text)
     if result:
         print("Spam: True")
-        exit(0)
+        return 0
     else:
         print("Spam: False")
-        exit(1)
+        return 1
 
 def do_train(input_files, output_path):
     predictor = SpamPredictor()
@@ -95,25 +112,32 @@ def do_train(input_files, output_path):
 
     print(f"Writing model to '{output_path}'")
     joblib.dump(predictor, output_path)
-    exit(0)
 
 parser = argparse.ArgumentParser(
                     prog='spam.py',
                     description='Classify a message a spam or not',
 )
 parser.add_argument('--train', action='store_true')
+parser.add_argument('-s', '--self-test', action='store_true')
+parser.add_argument('-e', '--eval-file')
 parser.add_argument('-i', '--input-files', nargs='+')
 parser.add_argument('-o', '--output-path')
 parser.add_argument('-m', '--model-path')
 
 args = parser.parse_args()
 
-if not args.train:
-    do_classify(args.model_path)
 
 if args.train and args.input_files is not None and args.output_path is not None:
-    do_train(args.input_files, args.output_path)
+    exit(do_train(args.input_files, args.output_path))
 elif args.train:
     print("Error: --train must be called with input and output paths.")
+    exit()
 
-exit(1)
+if args.self_test:
+    exit(do_self_test(args.model_path))
+
+if args.eval_file:
+    exit(do_eval_file(args.model_path, args.eval_file))
+
+exit(do_classify(args.model_path))
+
